@@ -19,7 +19,7 @@ st.markdown("""
         background-color: #161B22;
         border: 1px solid #263040;
         border-top: 3px solid #00E5FF;
-        padding: 14px;
+        padding: 12px 14px;
         border-radius: 10px;
     }
     div[data-testid="stMetricValue"] { color: #00E5FF; }
@@ -97,70 +97,77 @@ else:
     st.warning(f"Decreasing Phase: Beyond 4 hours, the rate of change is negative ({dy:.1f} pts/hr), showing diminishing returns in this model.")
 
 # --------------------------------------------------
-# 7. Main Curve Visualization (+ Optional Tangent Line)
+# 7. Compact Side-by-Side Visualizations
 # --------------------------------------------------
 x_values = np.linspace(0, 7, 150)
 y_values = -2 * (x_values ** 2) + 16 * x_values + 35
+dy_values = -4 * x_values + 16
 
-fig, ax = plt.subplots(figsize=(9, 4.0))
-fig.patch.set_facecolor("#161B22")
-ax.set_facecolor("#161B22")
+def build_main_plot():
+    fig, ax = plt.subplots(figsize=(5.8, 3.2), dpi=120)
+    fig.patch.set_facecolor("#161B22")
+    ax.set_facecolor("#161B22")
 
-ax.plot(x_values, y_values, color="#00E5FF", linewidth=2.5, label="y = -2x² + 16x + 35")
+    ax.plot(x_values, y_values, color="#00E5FF", linewidth=2.2, label="y = -2x² + 16x + 35")
 
-if show_tangent:
-    x_tan = np.linspace(max(0, x - 1.5), min(7, x + 1.5), 50)
-    y_tan = y + dy * (x_tan - x)
-    ax.plot(x_tan, y_tan, color="#FFC107", linewidth=2.2, linestyle="-", label=f"Tangent Line (Slope = {dy:+.1f})")
+    if show_tangent:
+        x_tan = np.linspace(max(0, x - 1.5), min(7, x + 1.5), 50)
+        y_tan = y + dy * (x_tan - x)
+        ax.plot(x_tan, y_tan, color="#FFC107", linewidth=2.0, label=f"Tangent (Slope = {dy:+.1f})")
 
-ax.scatter([4], [67], color="#FF4B4B", s=100, zorder=5, label="Optimal Peak (4, 67)")
-ax.scatter([x], [y], color="#00E676", s=100, zorder=6, label=f"Selected ({x:.1f}, {y:.1f})")
-ax.axvline(x, color="#00E676", linestyle="--", alpha=0.35)
+    ax.scatter([4], [67], color="#FF4B4B", s=75, zorder=5, label="Peak (4, 67)")
+    ax.scatter([x], [y], color="#00E676", s=75, zorder=6, label=f"Selected ({x:.1f}, {y:.1f})")
+    ax.axvline(x, color="#00E676", linestyle="--", alpha=0.35)
 
-ax.set_title("Study Time vs. Modeled Practice Score", color="#F0F6FC", fontsize=12, fontweight="bold")
-ax.set_xlabel("Study Time x (hours)", color="#C9D1D9")
-ax.set_ylabel("Modeled Practice Score (out of 100)", color="#C9D1D9")
-ax.set_ylim(25, 78)
-ax.tick_params(colors="#C9D1D9")
-ax.grid(True, color="#263040", linestyle=":", alpha=0.8)
+    ax.set_title("Study Time vs. Modeled Score", color="#F0F6FC", fontsize=10.5, fontweight="bold")
+    ax.set_xlabel("Study Time x (hours)", color="#C9D1D9", fontsize=9)
+    ax.set_ylabel("Score (out of 100)", color="#C9D1D9", fontsize=9)
+    ax.set_ylim(25, 78)
+    ax.tick_params(colors="#C9D1D9", labelsize=8)
+    ax.grid(True, color="#263040", linestyle=":", alpha=0.8)
 
-for spine in ax.spines.values():
-    spine.set_color("#263040")
-
-ax.legend(facecolor="#0E1117", edgecolor="#263040", labelcolor="#F0F6FC")
-st.pyplot(fig)
-
-# --------------------------------------------------
-# 8. Optional Derivative Plot y'(x) = -4x + 16
-# --------------------------------------------------
-if show_derivative:
-    dy_values = -4 * x_values + 16
-
-    fig2, ax2 = plt.subplots(figsize=(9, 2.8))
-    fig2.patch.set_facecolor("#161B22")
-    ax2.set_facecolor("#161B22")
-
-    ax2.plot(x_values, dy_values, color="#A371F7", linewidth=2.2, label="y'(x) = -4x + 16")
-    ax2.axhline(0, color="#8B949E", linestyle="--", linewidth=1.2)
-    ax2.fill_between(x_values, dy_values, 0, where=(dy_values >= 0), color="#00E676", alpha=0.18, label="Positive Rate (Increasing)")
-    ax2.fill_between(x_values, dy_values, 0, where=(dy_values < 0), color="#FF4B4B", alpha=0.18, label="Negative Rate (Decreasing)")
-    ax2.scatter([4], [0], color="#FF4B4B", s=80, zorder=5)
-    ax2.scatter([x], [dy], color="#00E676", s=80, zorder=6)
-
-    ax2.set_title("First Derivative: Rate of Change y'(x)", color="#F0F6FC", fontsize=11, fontweight="bold")
-    ax2.set_xlabel("Study Time x (hours)", color="#C9D1D9")
-    ax2.set_ylabel("Rate (pts/hr)", color="#C9D1D9")
-    ax2.tick_params(colors="#C9D1D9")
-    ax2.grid(True, color="#263040", linestyle=":", alpha=0.8)
-
-    for spine in ax2.spines.values():
+    for spine in ax.spines.values():
         spine.set_color("#263040")
 
-    ax2.legend(facecolor="#0E1117", edgecolor="#263040", labelcolor="#F0F6FC", fontsize=8.5)
-    st.pyplot(fig2)
+    ax.legend(facecolor="#0E1117", edgecolor="#263040", labelcolor="#F0F6FC", fontsize=7.5)
+    plt.tight_layout()
+    return fig
+
+if show_derivative:
+    col_g1, col_g2 = st.columns(2)
+    with col_g1:
+        st.pyplot(build_main_plot())
+    with col_g2:
+        fig2, ax2 = plt.subplots(figsize=(5.8, 3.2), dpi=120)
+        fig2.patch.set_facecolor("#161B22")
+        ax2.set_facecolor("#161B22")
+
+        ax2.plot(x_values, dy_values, color="#A371F7", linewidth=2.2, label="y'(x) = -4x + 16")
+        ax2.axhline(0, color="#8B949E", linestyle="--", linewidth=1.1)
+        ax2.fill_between(x_values, dy_values, 0, where=(dy_values >= 0), color="#00E676", alpha=0.18, label="Positive (Increasing)")
+        ax2.fill_between(x_values, dy_values, 0, where=(dy_values < 0), color="#FF4B4B", alpha=0.18, label="Negative (Decreasing)")
+        ax2.scatter([4], [0], color="#FF4B4B", s=70, zorder=5)
+        ax2.scatter([x], [dy], color="#00E676", s=70, zorder=6)
+
+        ax2.set_title("First Derivative: Rate of Change y'(x)", color="#F0F6FC", fontsize=10.5, fontweight="bold")
+        ax2.set_xlabel("Study Time x (hours)", color="#C9D1D9", fontsize=9)
+        ax2.set_ylabel("Rate (pts/hr)", color="#C9D1D9", fontsize=9)
+        ax2.tick_params(colors="#C9D1D9", labelsize=8)
+        ax2.grid(True, color="#263040", linestyle=":", alpha=0.8)
+
+        for spine in ax2.spines.values():
+            spine.set_color("#263040")
+
+        ax2.legend(facecolor="#0E1117", edgecolor="#263040", labelcolor="#F0F6FC", fontsize=7.5)
+        plt.tight_layout()
+        st.pyplot(fig2)
+else:
+    _, col_center, _ = st.columns([1, 2.2, 1])
+    with col_center:
+        st.pyplot(build_main_plot())
 
 # --------------------------------------------------
-# 9. Simulated Data Table (x = 0 to 7)
+# 8. Simulated Data Table (x = 0 to 7)
 # --------------------------------------------------
 with st.expander("View Simulated Educational Data Table (x = 0 to 7 hours)"):
     hours = [0, 1, 2, 3, 4, 5, 6, 7]
@@ -179,7 +186,7 @@ with st.expander("View Simulated Educational Data Table (x = 0 to 7 hours)"):
     st.dataframe(table, use_container_width=True, hide_index=True)
 
 # --------------------------------------------------
-# 10. Project Team Grid (Clean Cards)
+# 9. Project Team Grid (Clean Cards)
 # --------------------------------------------------
 st.divider()
 st.subheader("Project Team")
