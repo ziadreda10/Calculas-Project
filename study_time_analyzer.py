@@ -27,7 +27,7 @@ st.markdown("""
         background-color: #161B22;
         border: 1px solid #263040;
         border-left: 3px solid #00E5FF;
-        padding: 10px 14px;
+        padding: 10px 12px;
         border-radius: 8px;
         margin-bottom: 10px;
     }
@@ -35,7 +35,7 @@ st.markdown("""
         background-color: #161B22;
         border: 1px solid #FFC107;
         border-left: 4px solid #FFC107;
-        padding: 10px 14px;
+        padding: 10px 12px;
         border-radius: 8px;
         margin-bottom: 10px;
     }
@@ -186,13 +186,13 @@ with st.expander("View Simulated Educational Data Table (x = 0 to 7 hours)"):
     st.dataframe(table, use_container_width=True, hide_index=True)
 
 # --------------------------------------------------
-# 9. Project Team Grid (Clean Cards)
+# 9. Project Team Grid (10 Members in 2 Balanced Rows of 5)
 # --------------------------------------------------
 st.divider()
 st.subheader("Project Team")
 
 team = [
-    ("Mazen Mohamed Ahmed", "82611402", "Cyber Security (Team Leader)", True),
+    ("Mazen Mohamed Ahmed", "82611402", "Cyber Security (Leader)", True),
     ("Ziad Reda Abdelkader", "8261975", "Cyber Security", False),
     ("Ebrahim Mohamed", "8261531", "Data Science", False),
     ("Yahia Ashraf Elkenawy", "8261218", "Cyber Security", False),
@@ -200,12 +200,14 @@ team = [
     ("Ahmed Reda El-metwaly Saleh", "8261559", "Data Science", False),
     ("Nourseen Hassan Mohamed", "8261807", "Data Science", False),
     ("Yousef Sameh Moharam", "8261850", "Cyber Security", False),
+    ("Mahmoud Mohamed Taha", "82611246", "Intelligent Systems", False),
+    ("Ahmed Wael Saad", "8261949", "Robotics", False),
 ]
 
-cols = st.columns(4)
+cols = st.columns(5)
 for i, (name, student_id, spec, is_leader) in enumerate(team):
     card_class = "leader-card" if is_leader else "team-card"
-    with cols[i % 4]:
+    with cols[i % 5]:
         st.markdown(
             f'<div class="{card_class}">'
             f'<strong>{name}</strong><br>'
